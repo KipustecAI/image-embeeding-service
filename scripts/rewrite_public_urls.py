@@ -182,7 +182,7 @@ def main() -> int:
     dsn = (
         env["DATABASE_URL"]
         .replace("postgresql+asyncpg://", "postgresql://")
-        .replace("?ssl=require", "?sslmode=require")
+        .replace("?ssl=", "?sslmode=").replace("&ssl=", "&sslmode=")
     )
     conn = psycopg2.connect(dsn)
     conn.autocommit = False

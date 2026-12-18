@@ -131,14 +131,15 @@ docker image tag "$old_image_id" "$rollback_tag"
 db_url=$(awk -F= '$1 == "DATABASE_URL" {print substr($0,index($0,"=")+1); exit}' "$runtime_env")
 [[ -n "$db_url" ]]
 db_url=${db_url/postgresql+asyncpg:\/\//postgresql:\/\/}
-db_url=${db_url//ssl=require/sslmode=require}
-db_url=${db_url//ssl=true/sslmode=require}
+db_url=$(sed -E 's/([?&])ssl=true(&|$)/\1sslmode=verify-full\2/; s/([?&])ssl=/\1sslmode=/g' <<<"$db_url")
 # pg_dump runs set_config('search_path', '', false). Through the Neon pooler (transaction mode)
 # that setting stays on the shared server connection and later clients get an empty
 # search_path ("no schema has been selected to create in"). Dump through the direct endpoint.
 db_url=${db_url/-pooler./.}
 docker image inspect postgres:18-alpine >/dev/null 2>&1 || docker pull postgres:18-alpine
-docker run --rm -e DATABASE_URL="$db_url" postgres:18-alpine \
+DATABASE_URL="$db_url" docker run --rm -e DATABASE_URL \
+  -e PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt -v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro \
+  postgres:18-alpine \
   sh -c 'pg_dump --format=custom --no-owner --no-acl "$DATABASE_URL"' \
   > "$backup_root/embedding-before.dump"
 unset db_url
