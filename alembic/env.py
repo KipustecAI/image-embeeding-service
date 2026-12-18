@@ -22,8 +22,7 @@ target_metadata = Base.metadata
 settings = get_settings()
 sync_url = settings.database_url.replace("postgresql+asyncpg", "postgresql")
 # psycopg2 uses "sslmode" not "ssl"
-sync_url = sync_url.replace("?ssl=require", "?sslmode=require")
-sync_url = sync_url.replace("&ssl=require", "&sslmode=require")
+sync_url = sync_url.replace("?ssl=", "?sslmode=").replace("&ssl=", "&sslmode=")
 config.set_main_option("sqlalchemy.url", sync_url)
 
 
