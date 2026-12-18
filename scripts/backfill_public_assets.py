@@ -99,9 +99,7 @@ def load_env(path: str) -> dict[str, str]:
 
 
 def pg_dsn(raw: str) -> str:
-    return raw.replace("postgresql+asyncpg://", "postgresql://").replace(
-        "?ssl=require", "?sslmode=require"
-    )
+    return raw.replace("postgresql+asyncpg://", "postgresql://").replace("?ssl=", "?sslmode=").replace("&ssl=", "&sslmode=")
 
 
 def fetch_day(cur, bucket: str, day: dt.date) -> dict[str, list[str]]:
